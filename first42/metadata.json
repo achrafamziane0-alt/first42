@@ -1,0 +1,6 @@
+{
+  "name": "First42",
+  "description": "Clinical postpartum and newborn triage companion for the critical first 42 days after birth, aligned with WHO 2022 Postnatal Care Guidelines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
