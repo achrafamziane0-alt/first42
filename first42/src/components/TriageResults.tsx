@@ -14,11 +14,17 @@ import {
 import { UI_COPY } from '../data/clinicalData';
 import { formatSbarForCopy } from '../utils/triageRules';
 import { RiskWindowBar } from './RiskWindowBar';
-import type { TriageResult } from '../types/triage';
+import type { LanguageCode, TriageResult } from '../types/triage';
 
 interface TriageResultsProps {
   result: TriageResult;
 }
+
+const LIVE_CLINICAL_LABEL: Record<LanguageCode, string> = {
+  en: 'Live Clinical Triage',
+  fr: 'Triage clinique en direct',
+  ar: 'فرز سريري مباشر',
+};
 
 export function TriageResults({ result }: TriageResultsProps) {
   const copy = UI_COPY[result.language];
@@ -78,7 +84,9 @@ export function TriageResults({ result }: TriageResultsProps) {
   }
 
   const sourceLabel =
-    result.source === 'preset' ? copy.instantPresetLabel : copy.liveGeminiLabel;
+    result.source === 'preset'
+      ? copy.instantPresetLabel
+      : LIVE_CLINICAL_LABEL[result.language];
 
   return (
     <div className="space-y-5 animate-fade-in" data-testid="triage-results">
@@ -101,11 +109,6 @@ export function TriageResults({ result }: TriageResultsProps) {
             </>
           )}
         </div>
-        {result.source === 'live' && result.modelUsed && (
-          <span className="font-mono text-[11px] text-ink-muted">
-            {result.modelUsed}
-          </span>
-        )}
       </div>
 
       {/* Card 1: Triage Verdict */}
