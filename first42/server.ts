@@ -33,12 +33,11 @@ interface ModelCandidate {
   thinkingLevel?: 'minimal' | 'low';
 }
 
-// Requested fast Gemini Flash fallback chain with minimal/low thinking overhead
+// Fast-first Gemini Flash fallback chain
 const MODEL_CANDIDATES: ModelCandidate[] = [
-  { id: 'gemini-3.5-flash', thinkingLevel: 'minimal' },
-  { id: 'gemini-2.5-flash' },
   { id: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal' },
-  { id: 'gemini-helium', thinkingLevel: 'minimal' },
+  { id: 'gemini-2.5-flash' },
+  { id: 'gemini-3.5-flash', thinkingLevel: 'minimal' },
 ];
 
 const LANGUAGE_NAMES: Record<LanguageCode, string> = {
@@ -266,7 +265,7 @@ async function runGeminiTriage(params: {
         };
 
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 9500);
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
         let interaction: Awaited<ReturnType<typeof ai.interactions.create>>;
         try {
           interaction = await ai.interactions.create(requestPayload, { signal: controller.signal });
@@ -336,11 +335,9 @@ async function runGeminiTriage(params: {
       } catch (err) {
         lastError = err;
         const message = err instanceof Error ? err.message : String(err);
-        // Only retry same model without thinking_level if the error relates to thinking_level
         if (cfg.includeThinking && /thinking/i.test(message)) {
           continue;
         }
-        // Otherwise move straight to next model candidate
         console.warn(`[First42] Model ${candidate.id} failed, trying fallback:`, message.slice(0, 180));
         break;
       }
